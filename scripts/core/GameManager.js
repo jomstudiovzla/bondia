@@ -368,17 +368,26 @@ Game.GameManager = {
         // Update HUD
         Game.UIManager.updateHUD(this.activeSave);
 
-        // Display beautiful AAA Order Review overlay panel instead of instant counter switch
-        Game.UIManager.showOrderReview({
-            customerName: customer.name,
-            waitScore: waitScore,
-            grillScore: grillScore,
-            buildScore: buildScore,
-            avgSat: avgSat,
-            earnedTip: earnedTip,
-            earnedXp: earnedXp
-        });
-        Game.SoundManager.playCashRegister();
+        // Check if the player wants to show or bypass individual order review card
+        const showReviews = document.getElementById('toggle-show-reviews') ? document.getElementById('toggle-show-reviews').checked : true;
+        
+        if (showReviews) {
+            // Display beautiful AAA Order Review overlay panel
+            Game.UIManager.showOrderReview({
+                customerName: customer.name,
+                waitScore: waitScore,
+                grillScore: grillScore,
+                buildScore: buildScore,
+                avgSat: avgSat,
+                earnedTip: earnedTip,
+                earnedXp: earnedXp
+            });
+            Game.SoundManager.playCashRegister();
+        } else {
+            // Instant transition back to counter lobby for high-speed gameplay loop
+            Game.UIManager.switchStation('order');
+            Game.SoundManager.playCashRegister();
+        }
 
         // Check if player leveled up. Store in buffer to show AFTER day closes!
         if (rankResult.leveledUp) {
