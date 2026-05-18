@@ -1,0 +1,1237 @@
+/* ==========================================================================
+   PAPA'S PANCAKERIA - BON DIA EDITION: STYLING SYSTEM
+   ========================================================================== */
+
+/* Design Tokens & Colors */
+:root {
+    --bg-main: #fcf6e8;
+    --primary: #f59e0b;
+    --primary-hover: #d97706;
+    --secondary: #06b6d4;
+    --secondary-hover: #0891b2;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --success: #10b981;
+    --dark: #3b2c1b;
+    --cream: #fffbeb;
+    --wood: #854d0e;
+    --syrup: #451a03;
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --glass-shadow: 0 8px 32px 0 rgba(133, 77, 14, 0.2);
+    --hud-bg: rgba(74, 46, 21, 0.95);
+    --font-heading: 'Fredoka', cursive, sans-serif;
+    --font-ui: 'Outfit', sans-serif;
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    background-color: var(--bg-main);
+    background-image: radial-gradient(circle, #fde3a7 1px, transparent 1px),
+                      radial-gradient(circle, #fde3a7 1px, #fcf6e8 1px);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
+    font-family: var(--font-ui);
+    color: var(--dark);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    padding: 10px;
+}
+
+/* Game Wrapper: Centers and scales the cabinet */
+#game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1024px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Main Cabinet Container: Mimics a beautiful arcade cabinet screen border */
+#game-container {
+    position: relative;
+    width: 100%;
+    max-width: 1024px;
+    max-height: 90vh; /* Dynamic sizing to prevent vertical scrolling */
+    aspect-ratio: 960 / 668; /* Perfectly balanced to fit canvas (540px) + HUD (64px) + Station Bar (64px) */
+    background-color: #000;
+    border: 12px solid var(--wood);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(74, 46, 21, 0.4),
+                inset 0 0 20px rgba(0,0,0,0.8);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   HUD BAR (Top Panel)
+   -------------------------------------------------------------------------- */
+#hud-bar {
+    height: 9.5%;
+    background-color: var(--hud-bg);
+    border-bottom: 4px solid var(--wood);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 16px;
+    z-index: 10;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    flex-shrink: 0;
+}
+
+.hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 28%;
+}
+
+.hud-center {
+    width: 44%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.hud-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 4px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 75px;
+}
+
+.hud-label {
+    font-size: 10px;
+    font-weight: 800;
+    color: #fca5a5;
+    letter-spacing: 1px;
+}
+
+.hud-val {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+}
+
+#hud-money-container .hud-label {
+    color: #a7f3d0;
+}
+#hud-money-container .hud-val {
+    color: #34d399;
+}
+
+/* Rank Badge & XP Bar */
+.hud-rank-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.rank-badge {
+    width: 38px;
+    height: 38px;
+    background: radial-gradient(circle, #fcd34d 0%, #d97706 100%);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.rank-progress-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-grow: 1;
+}
+
+.rank-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ddd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.rank-progress-bar {
+    width: 100%;
+    height: 10px;
+    background-color: rgba(0,0,0,0.5);
+    border-radius: 5px;
+    border: 1px solid rgba(255,255,255,0.2);
+    overflow: hidden;
+}
+
+.rank-progress-fill {
+    width: 30%;
+    height: 100%;
+    background: linear-gradient(90deg, #c084fc 0%, #818cf8 100%);
+    border-radius: 5px;
+    transition: width 0.4s ease;
+}
+
+/* --------------------------------------------------------------------------
+   TICKET RACK (Dynamic Top Sliding Panel)
+   -------------------------------------------------------------------------- */
+#ticket-rack-container {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+#ticket-rack {
+    display: flex;
+    gap: 8px;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+/* The Ticket object in HUD */
+.hud-ticket {
+    background-color: var(--cream);
+    border: 2px solid var(--wood);
+    border-top: 6px solid var(--primary);
+    border-radius: 4px;
+    width: 55px;
+    height: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    position: relative;
+    transition: transform 0.2s, border-color 0.2s;
+}
+
+.hud-ticket:hover {
+    transform: translateY(2px) scale(1.05);
+    border-color: var(--primary);
+}
+
+.hud-ticket.active-ticket {
+    border-color: #fff;
+    box-shadow: 0 0 12px var(--primary);
+    transform: translateY(4px);
+}
+
+.hud-ticket-name {
+    font-size: 8px;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 2px;
+}
+
+.hud-ticket-items {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--wood);
+}
+
+/* --------------------------------------------------------------------------
+   VIEWPORT AREA & CANVAS
+   -------------------------------------------------------------------------- */
+#viewport-container {
+    height: 81%;
+    flex-grow: 1;
+    position: relative;
+    background-color: #2b1f15;
+}
+
+#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background-color: #222;
+}
+
+/* Speech bubble overlay for Customer taking order */
+#order-speech-bubble {
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    border: 4px solid var(--dark);
+    border-radius: 16px;
+    padding: 12px 24px;
+    width: 280px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    z-index: 5;
+    animation: bounceBubble 0.5s ease-out;
+}
+
+.bubble-arrow {
+    position: absolute;
+    bottom: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 16px 16px 0;
+    border-style: solid;
+    border-color: #fff transparent;
+    display: block;
+    width: 0;
+}
+
+/* Border outline simulation for bubble arrow */
+.bubble-arrow::after {
+    content: '';
+    position: absolute;
+    bottom: 4px;
+    left: -16px;
+    border-width: 16px 16px 0;
+    border-style: solid;
+    border-color: var(--dark) transparent;
+    display: block;
+    width: 0;
+    z-index: -1;
+}
+
+.bubble-content {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--dark);
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* --------------------------------------------------------------------------
+   OVERLAY SCREENS (Translucent Cards)
+   -------------------------------------------------------------------------- */
+.overlay-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(43, 31, 21, 0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.3s ease;
+}
+
+.hidden {
+    display: none !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* 1. Main Menu Logo */
+.menu-logo-container {
+    text-align: center;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.menu-logo {
+    font-family: var(--font-heading);
+    font-size: 54px;
+    font-weight: 900;
+    color: var(--primary);
+    text-shadow: -4px -4px 0 #fff, 4px -4px 0 #fff, -4px 4px 0 #fff, 4px 4px 0 #fff,
+                 0 8px 0 var(--wood);
+    letter-spacing: -2px;
+    animation: logoFloat 3s ease-in-out infinite;
+}
+
+.menu-subtitle {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--syrup);
+    padding: 2px 16px;
+    border-radius: 8px;
+    display: inline-block;
+    border: 3px solid #fff;
+    margin-top: -8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.menu-edition {
+    font-size: 11px;
+    font-weight: 800;
+    color: #a7f3d0;
+    letter-spacing: 3px;
+    margin-top: 6px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* Menu card body */
+.menu-card, .summary-card, .rankup-card, .credits-card {
+    background: var(--glass-bg);
+    border: 6px solid var(--wood);
+    border-radius: 20px;
+    padding: 24px;
+    width: 90%;
+    max-width: 460px;
+    box-shadow: var(--glass-shadow);
+    text-align: center;
+    animation: cardScaleIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Save Slots */
+.save-slots-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.save-slot {
+    background: var(--cream);
+    border: 3px dashed var(--wood);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+}
+
+.save-slot.active {
+    border-style: solid;
+    border-color: var(--primary);
+    background: #fffbeb;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+}
+
+.slot-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.slot-title {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.slot-stats {
+    font-size: 11px;
+    color: #854d0e;
+    font-weight: 600;
+}
+
+.menu-options {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+/* 2. Day Summary Screen */
+.summary-card {
+    max-width: 500px;
+    text-align: left;
+}
+
+.summary-title {
+    font-family: var(--font-heading);
+    font-size: 26px;
+    color: var(--wood);
+    text-align: center;
+    margin-bottom: 16px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.summary-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.summary-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.satisfaction-meter-bg {
+    flex-grow: 1;
+    height: 14px;
+    background: #e2e8f0;
+    border-radius: 7px;
+    margin: 0 12px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+}
+
+.satisfaction-meter-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--danger) 0%, var(--primary) 50%, var(--success) 100%);
+    border-radius: 7px;
+    transition: width 0.8s cubic-bezier(0.1, 0.8, 0.2, 1);
+}
+
+.summary-divider {
+    border: 0;
+    height: 2px;
+    background: var(--wood);
+    opacity: 0.25;
+    margin: 8px 0;
+}
+
+.score-breakdown {
+    background: #fef3c7;
+    border: 2px solid #fde68a;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.score-row {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.score-icon {
+    font-size: 16px;
+    width: 24px;
+}
+
+.score-label {
+    flex-grow: 1;
+    color: var(--dark);
+}
+
+.score-value {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    color: var(--wood);
+}
+
+.earnings-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.earnings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.text-green {
+    color: var(--success);
+}
+.text-purple {
+    color: #8b5cf6;
+}
+
+.summary-footer {
+    margin-top: 18px;
+    display: flex;
+    justify-content: center;
+}
+
+/* 3. Rank Up Screen */
+.rankup-stars {
+    font-size: 28px;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+}
+
+.rankup-title {
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 900;
+    color: #7c3aed;
+    text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff;
+    margin-bottom: 12px;
+}
+
+.rankup-badge {
+    width: 72px;
+    height: 72px;
+    background: radial-gradient(circle, #c084fc 0%, #7c3aed 100%);
+    border: 5px solid #fff;
+    border-radius: 50%;
+    margin: 0 auto 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-heading);
+    font-size: 32px;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: 0 6px 12px rgba(124, 58, 237, 0.4);
+}
+
+.rankup-name {
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 16px;
+}
+
+.unlocks-container {
+    background: #f5f3ff;
+    border: 2px solid #ddd6fe;
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.unlocks-container h3 {
+    font-size: 12px;
+    color: #7c3aed;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+}
+
+.unlocks-list {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.unlock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 70px;
+}
+
+.unlock-icon {
+    width: 44px;
+    height: 44px;
+    background: #fff;
+    border: 2px solid #ddd6fe;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 22px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.unlock-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #6b7280;
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* 4. Credits modal */
+.credits-card h2 {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    color: var(--primary-hover);
+    margin-bottom: 4px;
+}
+.credits-card h3 {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    color: var(--syrup);
+    margin-bottom: 16px;
+}
+.credits-card p {
+    font-size: 13px;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+.credits-card .author {
+    margin-top: 14px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* --------------------------------------------------------------------------
+   SIDE STATION TABS (Left-side Floating Navigation)
+   -------------------------------------------------------------------------- */
+#side-station-tabs {
+    position: absolute;
+    left: 0;
+    top: 130px; /* Positioned below the HUD and next to the play area */
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 15;
+}
+
+.side-tab-btn {
+    width: 65px;
+    height: 72px;
+    border: 3.5px solid var(--wood);
+    border-left: none;
+    border-radius: 0 16px 16px 0;
+    font-family: var(--font-heading);
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    transition: width 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.1s;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.4);
+    outline: none;
+}
+
+.side-tab-btn:hover {
+    width: 78px; /* Slides out beautifully on hover! */
+    transform: scale(1.02);
+}
+
+.side-tab-btn:active {
+    transform: scale(0.95);
+}
+
+.side-tab-btn.active {
+    width: 82px; /* Stays slid out when active */
+    box-shadow: 6px 6px 14px rgba(0, 0, 0, 0.5);
+    font-size: 11px;
+    border-color: #fff; /* White border to stand out */
+}
+
+/* Authentic Papa's Station colors! */
+.side-tab-btn.order-tab {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%); /* Emerald Green */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.side-tab-btn.grill-tab {
+    background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); /* Orange plancha */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+.side-tab-btn.build-tab {
+    background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); /* Strawberry/Cream Pink */
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.side-tab-icon {
+    font-size: 20px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    transition: transform 0.2s;
+}
+
+.side-tab-btn:hover .side-tab-icon {
+    transform: scale(1.2) rotate(8deg);
+}
+
+.side-tab-name {
+    font-family: var(--font-heading);
+    font-size: 9px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.5px;
+}
+
+/* --------------------------------------------------------------------------
+   STATION BAR (Bottom Panel Switcher)
+   -------------------------------------------------------------------------- */
+#station-bar {
+    height: 9.5%;
+    background-color: var(--hud-bg);
+    border-top: 4px solid var(--wood);
+    display: flex;
+    z-index: 10;
+    flex-shrink: 0;
+}
+
+.station-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-right: 2px solid rgba(255,255,255,0.08);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    outline: none;
+}
+
+.station-btn:last-child {
+    border-right: none;
+}
+
+.station-btn:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.station-btn.active {
+    background-color: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 0 4px 12px rgba(0,0,0,0.5);
+    position: relative;
+}
+
+/* Bottom accent glowing line for active station */
+.station-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    width: 80%;
+    height: 5px;
+    background-color: var(--primary);
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    box-shadow: 0 0 8px var(--primary);
+}
+
+.station-icon {
+    font-size: 18px;
+    margin-bottom: 2px;
+    transition: transform 0.2s;
+}
+
+.station-btn:hover .station-icon {
+    transform: scale(1.15) rotate(-5deg);
+}
+
+.station-name {
+    font-family: var(--font-heading);
+    font-size: 11px;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.5px;
+}
+
+.station-btn.active .station-name {
+    color: var(--primary);
+}
+
+/* --------------------------------------------------------------------------
+   STANDARD PREMIUM BUTTONS
+   -------------------------------------------------------------------------- */
+.btn {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.2s;
+    box-shadow: 0 4px 0 var(--dark);
+    transform: translateY(-2px);
+}
+
+.btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0px 0 var(--dark);
+}
+
+.btn-primary {
+    background: radial-gradient(circle, #fcd34d 0%, #f59e0b 100%);
+    color: #fff;
+    border: 2px solid #fff;
+    text-shadow: 0 2px 4px rgba(180, 83, 9, 0.5);
+    box-shadow: 0 4px 0 #b45309, 0 8px 12px rgba(0,0,0,0.15);
+}
+.btn-primary:hover {
+    background: radial-gradient(circle, #fde047 0%, #d97706 100%);
+}
+.btn-primary:active {
+    box-shadow: 0 0px 0 #b45309;
+}
+
+.btn-secondary {
+    background: radial-gradient(circle, #67e8f9 0%, #06b6d4 100%);
+    color: #fff;
+    border: 2px solid #fff;
+    text-shadow: 0 2px 4px rgba(8, 145, 178, 0.5);
+    box-shadow: 0 4px 0 #0891b2, 0 8px 12px rgba(0,0,0,0.15);
+}
+.btn-secondary:hover {
+    background: radial-gradient(circle, #a5f3fc 0%, #0891b2 100%);
+}
+.btn-secondary:active {
+    box-shadow: 0 0px 0 #0891b2;
+}
+
+.btn-danger {
+    background: radial-gradient(circle, #fca5a5 0%, #ef4444 100%);
+    color: #fff;
+    border: 2px solid #fff;
+    text-shadow: 0 2px 4px rgba(185, 28, 28, 0.5);
+    box-shadow: 0 4px 0 #b91c1c, 0 8px 12px rgba(0,0,0,0.15);
+    font-size: 18px;
+    padding: 4px 10px;
+    border-radius: 8px;
+}
+.btn-danger:hover {
+    background: radial-gradient(circle, #fecaca 0%, #dc2626 100%);
+}
+.btn-danger:active {
+    box-shadow: 0 0px 0 #b91c1c;
+}
+
+/* Play Button specific styles */
+.btn-play {
+    font-size: 15px;
+    padding: 10px 24px;
+}
+
+/* --------------------------------------------------------------------------
+   ANIMATIONS & KEYFRAMES
+   -------------------------------------------------------------------------- */
+@keyframes logoFloat {
+    0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+    }
+    50% {
+        transform: translateY(-8px) rotate(1deg);
+    }
+}
+
+@keyframes bounceBubble {
+    0% {
+        transform: translateX(-50%) scale(0.3);
+        opacity: 0;
+    }
+    50% {
+        transform: translateX(-50%) scale(1.05);
+    }
+    70% {
+        transform: translateX(-50%) scale(0.95);
+    }
+    100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes cardScaleIn {
+    0% {
+        transform: scale(0.85);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* --------------------------------------------------------------------------
+   PAUSE BUTTON & SCREEN STYLING
+   -------------------------------------------------------------------------- */
+.hud-btn-pause {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border: 2px solid #fff;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s, background 0.2s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    outline: none;
+    margin-left: 8px;
+}
+
+.hud-btn-pause:hover {
+    transform: scale(1.08);
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+}
+
+.hud-btn-pause:active {
+    transform: scale(0.95);
+}
+
+#pause-screen {
+    background-color: rgba(15, 23, 42, 0.85); /* Semi-translucent dark slate */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.pause-card {
+    background-color: var(--cream);
+    border: 8px solid var(--wood);
+    border-radius: 20px;
+    padding: 30px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    animation: cardScaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pause-title {
+    font-family: var(--font-heading);
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    text-shadow: 2px 2px 0px #fff, 4px 4px 0px var(--wood);
+    margin-bottom: 5px;
+}
+
+.pause-subtitle {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--wood);
+    margin-bottom: 25px;
+    letter-spacing: 0.5px;
+}
+
+.pause-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pause-options .btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 12px;
+    border: 3px solid var(--wood);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    cursor: pointer;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.pause-options .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+}
+
+.pause-options .btn:active {
+    transform: translateY(0);
+    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+}
+
+/* --------------------------------------------------------------------------
+   AAA INDIVIDUAL ORDER REVIEW CARD
+   -------------------------------------------------------------------------- */
+#review-screen {
+    background-color: rgba(15, 23, 42, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 95;
+}
+
+.review-card {
+    background-color: var(--cream);
+    border: 8px solid var(--wood);
+    border-radius: 20px;
+    padding: 24px;
+    width: 330px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    animation: cardScaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.review-title {
+    font-family: var(--font-heading);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--primary);
+    text-shadow: 1px 1px 0px #fff, 2px 2px 0px var(--wood);
+    margin-bottom: 2px;
+}
+
+.review-customer-name {
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--secondary);
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.review-scores-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.review-score-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.score-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: #451a03;
+    text-transform: uppercase;
+}
+
+.score-bar-bg {
+    width: 100%;
+    height: 14px;
+    background-color: rgba(0,0,0,0.15);
+    border-radius: 7px;
+    border: 1.5px solid rgba(0,0,0,0.15);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+}
+
+.score-bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    width: 0%; /* Initialised at 0 and animated dynamically by JS width property */
+    transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wait-fill {
+    background: linear-gradient(90deg, #38bdf8 0%, #0284c7 100%); /* Bright sky blue */
+}
+
+.grill-fill {
+    background: linear-gradient(90deg, #f87171 0%, #dc2626 100%); /* Radiant grill red */
+}
+
+.build-fill {
+    background: linear-gradient(90deg, #fbbf24 0%, #d97706 100%); /* Golden yellow */
+}
+
+.score-percent {
+    position: absolute;
+    right: 8px;
+    top: 0px;
+    font-size: 8px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.7);
+}
+
+.review-overall-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.review-overall-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 4px solid var(--wood);
+    background: radial-gradient(circle, #34d399 0%, #059669 100%);
+    box-shadow: 0 8px 16px rgba(5, 150, 105, 0.3), inset 0 2px 4px rgba(255,255,255,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    animation: popCircle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+}
+
+.review-overall-label {
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--wood);
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+}
+
+.review-rewards-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.reward-box {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.45);
+    border: 2px solid var(--wood);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.reward-title {
+    font-size: 8px;
+    font-weight: 800;
+    color: #78350f;
+    letter-spacing: 0.5px;
+}
+
+.reward-val {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-weight: 800;
+    color: #16a34a;
+}
+
+#rev-reward-xp {
+    color: #7c3aed;
+}
+
+@keyframes popCircle {
+    0% { transform: scale(0); }
+    100% { transform: scale(1); }
+}

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Papa's Pancakeria - Bon Dia Edition</title>
+    <!-- Google Fonts: Fredoka & Outfit (Cartoonish, rounded, premium aesthetic) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2.0.1">
+</head>
+<body>
+    <div id="game-wrapper">
+        <!-- Main Game Cabinet Container -->
+        <div id="game-container">
+            <!-- Top HUD Panel -->
+            <div id="hud-bar" class="hidden">
+                <div class="hud-left">
+                    <div class="hud-item" id="hud-day-container">
+                        <span class="hud-label">DÍA</span>
+                        <span class="hud-val" id="hud-day">1</span>
+                    </div>
+                    <div class="hud-item" id="hud-money-container">
+                        <span class="hud-label">PROPINAS</span>
+                        <span class="hud-val" id="hud-money">$0.00</span>
+                    </div>
+                    <button id="btn-pause" class="hud-btn-pause" title="Pausar juego">⏸️</button>
+                </div>
+                
+                <div class="hud-center">
+                    <div id="ticket-rack-container">
+                        <!-- Tickets will hang here dynamically -->
+                        <div id="ticket-rack"></div>
+                    </div>
+                </div>
+                
+                <div class="hud-right">
+                    <div class="hud-rank-container">
+                        <div class="rank-badge" id="hud-rank-badge">1</div>
+                        <div class="rank-progress-wrapper">
+                            <span class="rank-name" id="hud-rank-title">Pancaker Novice</span>
+                            <div class="rank-progress-bar">
+                                <div class="rank-progress-fill" id="hud-rank-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Game Viewport Area (HTML5 Canvas for Gameplay rendering) -->
+            <div id="viewport-container">
+                <canvas id="game-canvas" width="960" height="540"></canvas>
+                
+                <!-- Side Station Switcher Tabs (Highly Intuitive & Accessible Floating Navigation) -->
+                <div id="side-station-tabs" class="hidden">
+                    <button class="side-tab-btn order-tab active" id="side-btn-station-order">
+                        <div class="side-tab-icon">🛎️</div>
+                        <span class="side-tab-name">ORDEN</span>
+                    </button>
+                    <button class="side-tab-btn grill-tab" id="side-btn-station-grill">
+                        <div class="side-tab-icon">🍳</div>
+                        <span class="side-tab-name">PLANCHA</span>
+                    </button>
+                    <button class="side-tab-btn build-tab" id="side-btn-station-build">
+                        <div class="side-tab-icon">🍓</div>
+                        <span class="side-tab-name">MONTAJE</span>
+                    </button>
+                </div>
+                
+                <!-- Lobby Speech Bubble and Dialog overlay -->
+                <div id="order-speech-bubble" class="hidden">
+                    <div class="bubble-arrow"></div>
+                    <div class="bubble-content">¡Hola! Quisiera ordenar...</div>
+                </div>
+
+                <!-- PAUSE MENU OVERLAY SCREEN -->
+                <div id="pause-screen" class="overlay-screen hidden">
+                    <div class="pause-card">
+                        <div class="pause-title">PAUSA</div>
+                        <div class="pause-subtitle">Pancakeria de Bon Dia</div>
+                        
+                        <div class="pause-options">
+                            <button class="btn btn-primary" id="btn-pause-resume">REANUDAR JUEGO</button>
+                            <button class="btn btn-secondary" id="btn-pause-restart">REINICIAR DÍA</button>
+                            <button class="btn btn-danger" id="btn-pause-menu">SALIR AL MENÚ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Overlay Screens (Main Menu, Day Summary, Rank Up) -->
+                <!-- 1. MAIN MENU SCREEN -->
+                <div id="menu-screen" class="overlay-screen">
+                    <div class="menu-logo-container">
+                        <div class="menu-logo-shadow">PAPA'S</div>
+                        <div class="menu-logo">PAPA'S</div>
+                        <div class="menu-subtitle">PANCAKERIA</div>
+                        <div class="menu-edition">BON DIA EDITION</div>
+                    </div>
+                    
+                    <div class="menu-card">
+                        <div class="save-slots-container">
+                            <div class="save-slot active" id="slot-1">
+                                <div class="slot-info">
+                                    <span class="slot-title">PARTIDA 1</span>
+                                    <span class="slot-stats" id="slot-1-stats">Vacío - Iniciar Nueva Aventura</span>
+                                </div>
+                                <button class="btn btn-primary btn-play" id="btn-play-1">JUGAR</button>
+                                <button class="btn btn-danger btn-delete hidden" id="btn-del-1">×</button>
+                            </div>
+                        </div>
+                        
+                        <div class="menu-options">
+                            <button class="btn btn-secondary" id="btn-mute">SONIDO: ACTIVADO</button>
+                            <button class="btn btn-secondary" id="btn-credits">CRÉDITOS</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. DAY SUMMARY SCREEN -->
+                <div id="summary-screen" class="overlay-screen hidden">
+                    <div class="summary-card">
+                        <h2 class="summary-title">Resumen del Día <span id="sum-day-num">1</span></h2>
+                        <div class="summary-body">
+                            <div class="summary-stat-row">
+                                <span>Clientes Atendidos:</span>
+                                <strong id="sum-customers-served">0</strong>
+                            </div>
+                            <div class="summary-stat-row">
+                                <span>Satisfacción Media:</span>
+                                <div class="satisfaction-meter-bg">
+                                    <div class="satisfaction-meter-fill" id="sum-satisfaction-fill"></div>
+                                </div>
+                                <strong id="sum-satisfaction-text">0%</strong>
+                            </div>
+                            
+                            <hr class="summary-divider">
+                            
+                            <div class="score-breakdown">
+                                <div class="score-row">
+                                    <span class="score-icon">🕒</span>
+                                    <span class="score-label">Espera (Waiting):</span>
+                                    <span class="score-value" id="sum-wait-score">0%</span>
+                                </div>
+                                <div class="score-row">
+                                    <span class="score-icon">🍳</span>
+                                    <span class="score-label">Cocción (Grill):</span>
+                                    <span class="score-value" id="sum-grill-score">0%</span>
+                                </div>
+                                <div class="score-row">
+                                    <span class="score-icon">🍓</span>
+                                    <span class="score-label">Montaje (Build):</span>
+                                    <span class="score-value" id="sum-build-score">0%</span>
+                                </div>
+                            </div>
+                            
+                            <hr class="summary-divider">
+
+                            <div class="earnings-breakdown">
+                                <div class="earnings-row">
+                                    <span>Propinas Diarias:</span>
+                                    <strong class="text-green" id="sum-tips">+$0.00</strong>
+                                </div>
+                                <div class="earnings-row">
+                                    <span>Puntos de Rango Ganados:</span>
+                                    <strong class="text-purple" id="sum-xp">0 XP</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="summary-footer">
+                            <button class="btn btn-primary" id="btn-next-day">SIGUIENTE DÍA</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. INDIVIDUAL ORDER REVIEW SCREEN -->
+                <div id="review-screen" class="overlay-screen hidden">
+                    <div class="review-card">
+                        <h2 class="review-title">¡PEDIDO ENTREGADO!</h2>
+                        <div class="review-customer-name" id="rev-customer-name">Wally</div>
+                        
+                        <div class="review-scores-container">
+                            <!-- Score 1: Espera -->
+                            <div class="review-score-row">
+                                <span class="score-label">Espera (Paciencia):</span>
+                                <div class="score-bar-bg">
+                                    <div class="score-bar-fill wait-fill" id="rev-wait-fill"></div>
+                                    <strong class="score-percent" id="rev-wait-text">0%</strong>
+                                </div>
+                            </div>
+                            
+                            <!-- Score 2: Cocción -->
+                            <div class="review-score-row">
+                                <span class="score-label">Cocción (Plancha):</span>
+                                <div class="score-bar-bg">
+                                    <div class="score-bar-fill grill-fill" id="rev-grill-fill"></div>
+                                    <strong class="score-percent" id="rev-grill-text">0%</strong>
+                                </div>
+                            </div>
+                            
+                            <!-- Score 3: Montaje -->
+                            <div class="review-score-row">
+                                <span class="score-label">Montaje (Ingredientes):</span>
+                                <div class="score-bar-bg">
+                                    <div class="score-bar-fill build-fill" id="rev-build-fill"></div>
+                                    <strong class="score-percent" id="rev-build-text">0%</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Large Overall Score circle -->
+                        <div class="review-overall-container">
+                            <div class="review-overall-circle" id="rev-overall-circle">0%</div>
+                            <div class="review-overall-label">SATISFACCIÓN</div>
+                        </div>
+
+                        <!-- Earned Tip and XP details -->
+                        <div class="review-rewards-row">
+                            <div class="reward-box">
+                                <span class="reward-title">PROPINA</span>
+                                <strong class="reward-val" id="rev-reward-tips">$0.00</strong>
+                            </div>
+                            <div class="reward-box">
+                                <span class="reward-title">PUNTOS XP</span>
+                                <strong class="reward-val" id="rev-reward-xp">+0 XP</strong>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary" id="btn-review-continue">¡GENIAL!</button>
+                    </div>
+                </div>
+
+                <!-- 3. RANK UP SCREEN -->
+                <div id="rankup-screen" class="overlay-screen hidden">
+                    <div class="rankup-card">
+                        <div class="rankup-stars">⭐⭐⭐</div>
+                        <h2 class="rankup-title">¡RANGO UP!</h2>
+                        <div class="rankup-badge" id="rankup-badge-val">2</div>
+                        <p class="rankup-name" id="rankup-name-val">Pancake Apprentice</p>
+                        
+                        <div class="unlocks-container">
+                            <h3>¡NUEVOS DESBLOQUEOS!</h3>
+                            <div class="unlocks-list" id="rankup-unlocks-list">
+                                <!-- Dynamic unlock items will be injected here -->
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary" id="btn-rankup-close">¡EXCELENTE!</button>
+                    </div>
+                </div>
+
+                <!-- 4. CREDITS MODAL -->
+                <div id="credits-modal" class="overlay-screen hidden">
+                    <div class="credits-card">
+                        <h2>Papa's Pancakeria</h2>
+                        <h3>Bon Dia Edition</h3>
+                        <p>Desarrollado en HTML5 Canvas con pura pasión.</p>
+                        <p>Diseño premium retro-moderno en 2D, con sintetizador de sonido en tiempo real Web Audio API.</p>
+                        <p class="author">Creado por <strong>JOM Studio Vzla</strong></p>
+                        <button class="btn btn-secondary" id="btn-credits-close">CERRAR</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Station Switcher Bar -->
+            <div id="station-bar" class="hidden">
+                <button class="station-btn active" id="btn-station-order">
+                    <div class="station-icon">🛎️</div>
+                    <span class="station-name">ORDER STATION</span>
+                </button>
+                <button class="station-btn" id="btn-station-grill">
+                    <div class="station-icon">🍳</div>
+                    <span class="station-name">GRILL STATION</span>
+                </button>
+                <button class="station-btn" id="btn-station-build">
+                    <div class="station-icon">🍓</div>
+                    <span class="station-name">BUILD STATION</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Game Scripts (Sequentially loaded to avoid ES6 module CORS issues in local file:// run) -->
+    <script src="scripts/core/SoundManager.js?v=2.0.1"></script>
+    <script src="scripts/core/SaveSystem.js?v=2.0.1"></script>
+    <script src="scripts/core/RankSystem.js?v=2.0.1"></script>
+    <script src="scripts/entities/Ingredients.js?v=2.0.1"></script>
+    <script src="scripts/entities/Order.js?v=2.0.1"></script>
+    <script src="scripts/entities/Customer.js?v=2.0.1"></script>
+    <script src="scripts/stations/OrderStation.js?v=2.0.1"></script>
+    <script src="scripts/stations/GrillStation.js?v=2.0.1"></script>
+    <script src="scripts/stations/BuildStation.js?v=2.0.1"></script>
+    <script src="scripts/ui/UIManager.js?v=2.0.1"></script>
+    <script src="scripts/core/GameManager.js?v=2.0.1"></script>
+</body>
+</html>
